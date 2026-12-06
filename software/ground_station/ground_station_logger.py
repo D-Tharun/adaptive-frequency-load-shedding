@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """
 Adaptive UFLS Ground Station Telemetry Logger & Real-Time Console
-Author: VISHVA J (RA2411004020107) & THARUN D (RA2411004020112)
-Course: 21ECC301P - SRM Institute of Science and Technology
 """
 import argparse
 import csv
@@ -38,7 +36,7 @@ def main():
     log_filename = os.path.join(log_dir, f'ufls_telemetry_{timestamp_str}.csv')
 
     print('================================================================')
-    print('   ADAPTIVE UFLS SUPERVISORY GROUND STATION - SRM ECE           ')
+    print('   ADAPTIVE UFLS SUPERVISORY GROUND STATION                     ')
     print(f'   Connecting to Controller on {serial_port} @ {baud_rate} bps... ')
     print('================================================================')
 

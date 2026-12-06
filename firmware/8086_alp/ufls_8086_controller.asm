@@ -1,7 +1,5 @@
 ; ==============================================================================
 ; 8086 ASSEMBLY LANGUAGE PROGRAM (ALP) - ADAPTIVE UFLS CONTROLLER
-; Course: 21ECC301P Microprocessor, Microcontroller, and Interfacing Techniques
-; Authors: VISHVA J (RA2411004020107) & THARUN D (RA2411004020112)
 ; Hardware: Intel 8086 CPU interfaced with 8255 PPI and 8253 PIT
 ; ==============================================================================
 .MODEL SMALL

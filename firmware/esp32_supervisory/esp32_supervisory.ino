@@ -1,8 +1,5 @@
 /*
  * Adaptive Under-Frequency Load Shedding (AUFLS) - Supervisory Controller Firmware
- * Course: 21ECC301P / Microprocessor, Microcontroller, and Interfacing Techniques
- * Authors: J VISHVA (RA2411004020107) & THARUN D (RA2411004020112)
- * Institution: SRM Institute of Science and Technology, Ramapuram Campus, Chennai
  * Source: Listing 7.3 of Adaptive Frequency Load Shedding Comprehensive Report
  */
 
@@ -80,7 +77,7 @@ void setup() {
     display.setCursor(10, 20);
     display.print("ADAPTIVE UFLS v3.2");
     display.setCursor(10, 35);
-    display.print("SRM ECE 21ECC301P");
+    display.print("ROCOF PRIORITY CTRL");
     display.display();
     delay(1500);
 }

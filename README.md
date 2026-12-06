@@ -1,9 +1,8 @@
 # Adaptive Frequency-Based Priority Load Shedding for Industrial Power Systems
 
-[![Course](https://img.shields.io/badge/Course-21ECC301P-blue.svg)](#academic-context)
-[![Platform](https://img.shields.io/badge/MCU-ESP32%20DevKit%20V1%20%7C%208086%20ALP-00979D.svg)](#hardware-architecture--bill-of-materials)
-[![Isolation](https://img.shields.io/badge/Isolation-H11D1%205.3kV%20RMS-orange.svg)](#circuit-diagram--pin-mapping)
-[![Telemetry](https://img.shields.io/badge/Telemetry-SSD1306%20OLED%20%2B%20Python%20UART-green.svg)](#experimental-outputs--results)
+[![Platform](https://img.shields.io/badge/MCU-ESP32%20DevKit%20V1%20%7C%208086%20ALP-00979D.svg)](#3-circuit-diagram--hardware-design)
+[![Isolation](https://img.shields.io/badge/Isolation-H11D1%205.3kV%20RMS-orange.svg)](#3-circuit-diagram--hardware-design)
+[![Telemetry](https://img.shields.io/badge/Telemetry-SSD1306%20OLED%20%2B%20Python%20UART-green.svg)](#6-experimental-outputs--results)
 
 An autonomous **Dual-Microprocessor Adaptive Under-Frequency Load Shedding (AUFLS)** testbed integrating an **H11D1 opto-isolated zero-crossing detection circuit**, dual **ESP32 DevKit V1** microcontrollers (grid disturbance synthesizer + supervisory controller), an **8086 Assembly Language Program (ALP)** interfaced with **8255 PPI** and **8253 PIT**, a **4-channel opto-isolated relay array**, **SSD1306 OLED** diagnostics, and a **Python UART telemetry ground station**.
 
@@ -21,7 +20,6 @@ An autonomous **Dual-Microprocessor Adaptive Under-Frequency Load Shedding (AUFL
 6. [Experimental Outputs & Results](#6-experimental-outputs--results)
 7. [How It Is Useful (Industrial & Practical Impact)](#7-how-it-is-useful-industrial--practical-impact)
 8. [Getting Started](#8-getting-started)
-9. [Academic Context & Authors](#9-academic-context--authors)
 
 ---
 
@@ -42,7 +40,7 @@ Conventional static Under-Frequency Load Shedding (**ANSI 81U**) relays rely on 
 - **3-Tier Priority Shedding + Hard-Locked Critical Feeder:** Stage shedding across non-critical, semi-critical, and emergency auxiliary loads while keeping the **Critical Production Feeder 100% hard-locked online**.
 - **5.3 kV Galvanic Optical Isolation:** Isolate the disturbance source from the 3.3 V supervisory MCU using an **H11D1** optocoupler.
 - **Anti-Chattering Hysteresis Restoration:** Enforce a **15.0-second** lockout requiring $f \ge 49.80\text{ Hz}$ and $\frac{df}{dt} \ge 0\text{ Hz/s}$ prior to sequential load restoration.
-- **Dual-Layer Telemetry & 8086 Curricular Integration:** Provide local **SSD1306 OLED** diagnostics, **115,200 bps UART** Python CSV logging, and an **8086 Assembly (8255 PPI / 8253 PIT)** controller implementation.
+- **Dual-Layer Telemetry & 8086 Microprocessor Integration:** Provide local **SSD1306 OLED** diagnostics, **115,200 bps UART** Python CSV logging, and an **8086 Assembly (8255 PPI / 8253 PIT)** controller implementation.
 
 ---
 
@@ -227,17 +225,3 @@ Logs are saved automatically to `./telemetry_logs/ufls_telemetry_<timestamp>.csv
 
 ### 8086 Assembly Language Program
 Assemble and simulate [`firmware/8086_alp/ufls_8086_controller.asm`](firmware/8086_alp/ufls_8086_controller.asm) using MASM/TASM or `emu8086` with virtual 8255 PPI ports `0F0H`–`0F6H`.
-
----
-
-## 9. Academic Context & Authors
-
-- **Project Title:** Adaptive Frequency Based Priority Load Shedding for Industrial Power Systems
-- **Course:** `21ECC301P` — Microprocessor, Microcontroller, and Interfacing Techniques
-- **Department:** Electronics and Communication Engineering (ECE), Faculty of Engineering and Technology
-- **Institution:** SRM Institute of Science and Technology, Ramapuram Campus, Chennai – 600089
-- **Supervision:** Dr. Roopa M (Professor & VP Research) & Dr. S. Rajasekaran (Professor & Head of Department, ECE)
-- **Authors:**
-  - **J Vishva** (`RA2411004020107`)
-  - **Tharun D** (`RA2411004020112`)
-- **Date:** October 2026
