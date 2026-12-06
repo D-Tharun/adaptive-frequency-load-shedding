@@ -57,7 +57,21 @@ The prototype is partitioned into five integrated subsystems:
    - **Critical Production Feeder (Hardwired 100% Online):** 12 V Industrial DC Motor with Flywheel (zero relay contacts in its supply path)
 5. **Real-Time Telemetry & Supervisory Ground Station:** Local **128x64 I2C SSD1306 OLED** (`GPIO 21`/`22`, 400 kHz) + **115,200 bps UART** streaming `$UFLS` telemetry frames to a **Python CSV logger**.
 
-![Complete System Block Diagram](docs/images/block_diagram.png)
+### System Architecture
+
+```mermaid
+flowchart LR
+    A["Grid Synthesizer<br/>ESP32 #1 + 10k Pot<br/>47.00 - 50.00 Hz"] -->|"GPIO 25 -> 330R"| B["H11D1 Optocoupler<br/>5.3 kV RMS Isolation<br/>4.7k Pull-Up"]
+    B -->|"GPIO 18 Falling-Edge ISR"| C["Supervisory Controller<br/>ESP32 #2 Dual-Core<br/>1 MHz Timer + ROCOF"]
+    C -->|"GPIO 26, 27, 14"| D["4-Ch 5V Relay Module<br/>Active-LOW Opto-Isolated"]
+    D --> E1["Stage 1: Deferrable<br/>12V 21W Lamp / HVAC"]
+    D --> E2["Stage 2: Semi-Critical<br/>12V DC Cooling Pump"]
+    D --> E3["Stage 3: Auxiliary<br/>50 Ohm 50W Resistor Bank"]
+    P["12V 5A DC Supply<br/>+ LM2596 5V/3.3V"] -->|"Hard-Locked Bus"| E4["CRITICAL FEEDER<br/>12V Industrial DC Motor<br/>100% Online"]
+    P --> D
+    C <-->|"I2C 400 kHz"| F["SSD1306 128x64 OLED<br/>+ Red/Green LEDs"]
+    C -->|"UART 115,200 bps"| G["Python Ground Station<br/>Live Console + CSV Log"]
+```
 
 ---
 
@@ -114,7 +128,28 @@ $$\Psi_{\text{stage}}(k) = \left[f[k] \le f_{\text{threshold}}\right] \;\lor\; \
 - **Critical Production Feeder:** Permanently locked **100% ONLINE**
 - **Hysteresis Restoration:** Requires $f \ge 49.80\text{ Hz}$ AND $\text{ROCOF} \ge 0.00\text{ Hz/s}$ sustained for **15.0 seconds** before reclosing loads sequentially (`Stage 3 -> Stage 2 -> Stage 1`), preventing contactor chattering and cold-load inrush.
 
-![Complete Firmware Execution Flowchart](docs/images/flowchart.png)
+### Closed-Loop Firmware & Adaptive Shedding Workflow
+
+```mermaid
+flowchart TD
+    S(["START / POWER-ON"]) --> I["Initialize 240 MHz Clock, Relays HIGH,<br/>GPIO 18 Falling-Edge ISR, OLED & UART"]
+    I --> C["Zero-Crossing Capture (ISR)<br/>dt = t_now - t_last (us)<br/>f = 1,000,000 / dt"]
+    C --> F["5-Tap Moving Median Filter<br/>+ 100 ms Sliding-Window ROCOF (df/dt)"]
+    F --> D3{"f <= 48.50 Hz OR<br/>df/dt < -1.50 Hz/s?"}
+    D3 -- "Yes" --> T3["Trip Stages 1, 2 & 3<br/>(Relays 1-3 OPEN in 8.4 ms)"]
+    D3 -- "No" --> D2{"f <= 49.00 Hz OR<br/>df/dt < -1.00 Hz/s?"}
+    D2 -- "Yes" --> T2["Trip Stages 1 & 2<br/>(Relays 1-2 OPEN in 12.6 ms)"]
+    D2 -- "No" --> D1{"f <= 49.50 Hz OR<br/>df/dt < -0.50 Hz/s?"}
+    D1 -- "Yes" --> T1["Trip Stage 1<br/>(Relay 1 OPEN in 18.2 ms)"]
+    D1 -- "No" --> R{"f >= 49.80 Hz AND<br/>df/dt >= 0.00 Hz/s?"}
+    R -- "Sustained > 15.0 s" --> REST["Sequential Restoration<br/>Reclose Stage 3 -> 2 -> 1"]
+    R -- "No / Timing" --> TEL
+    T3 --> TEL["Critical Feeder Hard-Locked 100% ONLINE<br/>Refresh SSD1306 OLED & Stream $UFLS UART"]
+    T2 --> TEL
+    T1 --> TEL
+    REST --> TEL
+    TEL --> C
+```
 
 ### Multi-Stage Priority Decision Matrix
 
